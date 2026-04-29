@@ -1,0 +1,20 @@
+@model MyCodexLms.Models.VehicleInspection
+@{ViewData["Title"] = $"Inspection #{Model.Id}";}
+<div class="card shadow-sm mb-3"><div class="card-body">
+<div class="d-flex justify-content-between"><h4>Inspection #@Model.Id</h4><span class="badge bg-dark">@Model.Status</span></div>
+<p class="mb-1"><strong>@Model.CustomerName</strong> · @Model.CustomerEmail · @Model.CustomerPhone</p>
+<p class="mb-1">@Model.MakeModel (@Model.PlateNumber) | VIN @Model.Vin</p>
+<p class="text-muted">Mechanic: @Model.MechanicName · Shop: @Model.Shop?.Name</p>
+@if (Model.Status == MyCodexLms.Models.InspectionStatus.Draft){<form method="post" asp-action="Share" asp-route-id="@Model.Id"><button class="btn btn-danger">Share with customer</button></form>}
+</div></div>
+
+<div class="row g-3">
+@foreach(var i in Model.ItemResults){
+<div class="col-md-6"><div class="card"><div class="card-body"><h6>@i.InspectionItemTemplate?.NameEn</h6><span class="badge bg-secondary">@i.Severity</span><p class="mt-2">@i.Notes</p>@if(!string.IsNullOrEmpty(i.VideoPath)){<video src="@i.VideoPath" controls class="w-100" preload="metadata"></video>}</div></div></div>
+}
+</div>
+
+@if (Model.ShareLinks.Any())
+{
+<div class="alert alert-success mt-3">Latest share link: <a asp-controller="Inspections" asp-action="PublicView" asp-route-token="@Model.ShareLinks.OrderByDescending(x=>x.Id).First().Token">Open customer report</a></div>
+}

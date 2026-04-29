@@ -1,0 +1,11 @@
+@model MyCodexLms.Models.InspectionShareLink
+@{ var insp = Model.VehicleInspection!; var idLang = (string)ViewBag.Lang == "id"; }
+<div class="card shadow-sm"><div class="card-body">
+<div class="d-flex justify-content-between"><h3>@(idLang ? "Laporan Inspeksi Kendaraan" : "Vehicle Inspection Report")</h3><a class="btn btn-outline-dark btn-sm" href="?lang=@(idLang?"en":"id")">@(idLang?"EN":"ID")</a></div>
+<p><strong>@insp.MakeModel</strong> · @insp.PlateNumber</p>
+<p>@(idLang?"Pelanggan":"Customer"): @insp.CustomerName</p>
+<div class="row g-3">
+@foreach(var i in insp.ItemResults){
+<div class="col-md-6"><div class="border p-3 rounded"><h6>@(idLang?i.InspectionItemTemplate?.NameId:i.InspectionItemTemplate?.NameEn)</h6><p class="mb-1">@(idLang?"Status":"Status"): <strong>@i.Severity</strong></p><p class="small">@i.Notes</p>@if(!string.IsNullOrEmpty(i.VideoPath)){<video src="@i.VideoPath" class="w-100" controls></video>}</div></div>
+}
+</div></div></div>
