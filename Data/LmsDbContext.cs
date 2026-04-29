@@ -5,32 +5,23 @@ namespace MyCodexLms.Data;
 
 public class LmsDbContext(DbContextOptions<LmsDbContext> options) : DbContext(options)
 {
-    public DbSet<Course> Courses => Set<Course>();
-    public DbSet<Student> Students => Set<Student>();
-    public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<Shop> Shops => Set<Shop>();
+    public DbSet<VehicleInspection> VehicleInspections => Set<VehicleInspection>();
+    public DbSet<InspectionItemTemplate> InspectionItemTemplates => Set<InspectionItemTemplate>();
+    public DbSet<InspectionItemResult> InspectionItemResults => Set<InspectionItemResult>();
+    public DbSet<InspectionShareLink> InspectionShareLinks => Set<InspectionShareLink>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Student>()
-            .HasIndex(student => student.Email)
-            .IsUnique();
+        modelBuilder.Entity<Shop>().HasIndex(x => x.Code).IsUnique();
+        modelBuilder.Entity<VehicleInspection>().HasIndex(x => new { x.ShopId, x.PlateNumber, x.CreatedAtUtc });
+        modelBuilder.Entity<InspectionShareLink>().HasIndex(x => x.Token).IsUnique();
 
-        modelBuilder.Entity<Enrollment>()
-            .HasIndex(enrollment => new { enrollment.StudentId, enrollment.CourseId })
-            .IsUnique();
-
-        modelBuilder.Entity<Enrollment>()
-            .HasOne(enrollment => enrollment.Student)
-            .WithMany(student => student.Enrollments)
-            .HasForeignKey(enrollment => enrollment.StudentId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        modelBuilder.Entity<Enrollment>()
-            .HasOne(enrollment => enrollment.Course)
-            .WithMany(course => course.Enrollments)
-            .HasForeignKey(enrollment => enrollment.CourseId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<InspectionItemResult>()
+            .HasOne(x => x.VehicleInspection)
+            .WithMany(x => x.ItemResults)
+            .HasForeignKey(x => x.VehicleInspectionId);
     }
 }

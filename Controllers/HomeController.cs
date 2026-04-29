@@ -1,42 +1,22 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MyCodexLms.Data;
-using MyCodexLms.Models;
-using MyCodexLms.ViewModels;
 
 namespace MyCodexLms.Controllers;
 
-public class HomeController(LmsDbContext context) : Controller
+public class HomeController(LmsDbContext db) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var enrollments = await context.Enrollments
-            .Include(enrollment => enrollment.Course)
-            .Include(enrollment => enrollment.Student)
-            .OrderByDescending(enrollment => enrollment.EnrolledOn)
+        var inspections = await db.VehicleInspections
+            .Include(x => x.ShareLinks)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .Take(10)
             .ToListAsync();
 
-        var model = new DashboardViewModel
-        {
-            CourseCount = await context.Courses.CountAsync(),
-            StudentCount = await context.Students.CountAsync(),
-            EnrollmentCount = enrollments.Count,
-            AverageCompletion = enrollments.Count == 0 ? 0 : enrollments.Average(enrollment => enrollment.CompletionPercentage),
-            FeaturedCourses = await context.Courses
-                .Include(course => course.Enrollments)
-                .OrderBy(course => course.Title)
-                .Take(3)
-                .ToListAsync(),
-            RecentEnrollments = enrollments.Take(5).ToList()
-        };
-
-        return View(model);
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        ViewBag.Total = await db.VehicleInspections.CountAsync();
+        ViewBag.Shared = await db.VehicleInspections.CountAsync(x => x.Status == Models.InspectionStatus.Shared);
+        ViewBag.WatchRate = inspections.Any() ? inspections.Count(x => x.ShareLinks.Any(s => s.TotalViews > 0)) * 100 / inspections.Count : 0;
+        return View(inspections);
     }
 }
